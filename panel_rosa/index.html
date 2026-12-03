@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MathBot · Panel de la rosa</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#panel">Saltar al panel</a>
+  <aside class="rail">
+    <a class="brand" href="#panel"><span aria-hidden="true" class="brand-mark">M</span> <span>MathBot<small>Control SCARA</small></span></a>
+    <nav aria-label="Secciones">
+      <a href="#panel">Trayectoria</a>
+      <a href="#vista-3d">Vista 3D</a>
+      <a href="#motores">Motores</a>
+      <a href="#calibracion">Calibración</a>
+      <a href="#fisica">Física</a>
+      <a href="#registro">Registro</a>
+    </nav>
+    <div class="rail-foot"><span>Arduino UNO</span><small>USB · 115200 baudios</small></div>
+  </aside>
+  <main id="panel">
+    <header class="page-header">
+      <div><h1>Control de la rosa</h1><p class="muted">Prepara el robot, verifica el recorrido y dibuja.</p></div>
+      <div class="top-actions">
+        <span id="connection" class="status" role="status"><i></i> Sin conexión</span>
+        <button id="connect" class="button primary">Conectar Arduino</button>
+        <button id="stop" class="button stop" disabled><span aria-hidden="true">■</span> Parar</button>
+      </div>
+    </header>
+    <div id="notice" class="notice" role="status" aria-live="polite">
+      <span id="message">Conecta el Arduino por USB y cierra el Monitor Serie antes de enlazarlo.</span>
+      <button id="demo" class="button quiet">Probar simulación</button>
+    </div>
+    <div class="main-grid">
+      <section class="panel trajectory" aria-labelledby="trajectory-title">
+        <header class="section-head"><div><h2 id="trajectory-title">Trayectoria</h2><span class="muted" id="view-label">Vista superior · modelo</span></div><div class="trajectory-links"><span id="dimensions" class="dimension">20,1 × 20 cm</span><a href="#vista-3d">Ver en 3D</a></div></header>
+        <div class="plot-wrap">
+          <canvas id="plot" role="img" aria-label="Plano del tablero, la hoja y la rosa programada"></canvas>
+          <div class="legend"><span><i class="swatch rose"></i> Trazo</span><span><i class="swatch paper"></i> Hoja sugerida</span><span><i class="swatch home"></i> <span id="arm-legend">Brazo recto</span></span></div>
+        </div>
+        <div class="trajectory-controls">
+          <label for="profile">Tamaño de la rosa</label>
+          <select id="profile">
+            <option value="3" selected>100 % · Hoja horizontal · Brazo recto al inicio</option>
+            <option value="2">100 % · Hoja vertical · Brazo recto al inicio</option>
+            <option value="4">18 % · Fácil, con el codo plegado</option>
+            <option value="0">30 % · Primera prueba</option>
+            <option value="1">83 % · Hoja horizontal</option>
+          </select>
+          <p id="placement" class="muted"></p>
+          <p id="center-target" class="muted"></p>
+          <div class="requirements"><span>Base <strong id="need-j1">—</strong></span><span>Codo <strong id="need-j2">—</strong></span><span id="path-ready">Recorrido del modelo</span></div>
+        </div>
+      </section>
+      <section class="panel workflow" aria-labelledby="workflow-title">
+        <header class="section-head"><div><h2 id="workflow-title">Preparar y dibujar</h2><span class="muted" id="reference">Cero pendiente</span></div></header>
+        <div class="steps">
+          <section>
+            <div class="step-title"><span class="index">1</span><h3>Posición inicial</h3></div>
+            <p id="home-instructions">Brazos rectos y Z en la marca superior, con margen antes del tope.</p>
+            <p id="fixed-status" hidden></p>
+            <button id="home" class="button wide" disabled>Fijar cero manual</button>
+          </section>
+          <section id="direct-rose" hidden>
+            <h3>Rosa en un clic</h3>
+            <p id="direct-hint"></p>
+            <button class="button primary wide" id="draw-direct" disabled>Dibujar rosa directamente</button>
+            <button class="button wide" id="teach-pen" disabled>Ajustar altura del plumón</button>
+            <div id="pen-adjust" hidden>
+              <p>Con la punta cerca de la hoja, baja de a pocos pulsos hasta que apenas la roce.</p>
+              <label class="compact">Pulsos por toque
+                <select id="fixed-z-step"><option>5</option><option selected>25</option></select>
+              </label>
+              <p id="fixed-depth-readout"></p>
+              <div class="pair">
+                <button class="button" id="direct-z-up" disabled>↑ Subir</button>
+                <button class="button" id="direct-z-down" disabled>↓ Bajar</button>
+              </div>
+              <button class="button primary wide" id="save-pen" disabled>Guardar altura y regresar</button>
+              <button class="button wide" id="cancel-pen" disabled>Regresar sin guardar</button>
+            </div>
+          </section>
+          <details id="guided-workflow" open>
+          <summary>Controles paso a paso</summary>
+          <section>
+            <div class="step-title"><span class="index">2</span><h3>Recorrido</h3></div>
+            <p id="dry-hint">Guarda los límites de giro que comprobaste en el robot.</p>
+            <button id="verify-center" class="button wide" disabled>Comprobar centro con Z arriba</button>
+            <button id="dry" class="button wide" disabled>Probar en el aire</button>
+            <button id="start" class="button wide" disabled>Ir al inicio de la rosa</button>
+            <button id="redo-fixed" class="button quiet wide" hidden disabled>Volver a ensayar el recorrido</button>
+          </section>
+          <section>
+            <div class="step-title"><span class="index">3</span><h3>Contacto con el papel</h3></div>
+            <div id="manual-rose" hidden>
+              <p id="manual-hint"></p>
+              <button id="draw-manual" class="button primary wide" disabled>Dibujar con el plumón apoyado</button>
+            </div>
+            <div id="z-controls">
+              <p id="contact-hint">Fija la hoja y baja hasta que la punta apenas la toque.</p>
+              <label class="compact z-step" for="z-step">Paso Z <select id="z-step"><option>0.25</option><option>1</option><option>5</option></select> mm</label>
+              <div class="pair">
+                <button id="raise" class="button" disabled>↑ Subir 0.25 mm</button>
+                <button id="lower" class="button" disabled>↓ Bajar 0.25 mm</button>
+              </div>
+              <button id="contact" class="button wide" disabled>Guardar altura de dibujo</button>
+            </div>
+          </section>
+          <div class="guided-actions">
+            <button id="draw" class="button primary wide" disabled>Dibujar rosa</button>
+            <button id="back" class="button quiet wide" disabled>Regresar a la posición inicial</button>
+          </div>
+          </details>
+        </div>
+        <div class="draw-actions">
+          <div id="return-check" class="return-check" hidden>
+            <p id="return-hint">El contador llegó a cero. Compara los brazos y Z con sus marcas físicas.</p>
+            <div class="pair">
+              <button id="confirm-return" class="button">Las marcas coinciden</button>
+              <button id="report-return" class="button stop">Quedó desfasado</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section id="vista-3d" class="panel live-panel" aria-labelledby="live-title">
+      <header class="section-head">
+        <div><h2 id="live-title">MathBot en 3D</h2><span class="muted">Compara el movimiento del modelo con el robot en cámara.</span></div>
+        <span id="live-status" class="status">Vista previa</span>
+      </header>
+      <div class="live-grid">
+        <div class="live-model">
+          <div class="live-toolbar">
+            <strong id="live-motion">Posición inicial</strong>
+            <div class="live-actions">
+              <button id="view-perspective" class="button">Perspectiva</button>
+              <button id="view-top" class="button">Desde arriba</button>
+            </div>
+          </div>
+          <canvas id="robot-scene" tabindex="0" role="img" aria-label="Modelo 3D del MathBot. Arrastra o usa las flechas para girar la vista."></canvas>
+          <dl class="live-readout">
+            <div><dt>Base J1</dt><dd id="live-j1">—</dd></div>
+            <div><dt>Codo J2</dt><dd id="live-j2">—</dd></div>
+            <div><dt>Bajada Z</dt><dd id="live-z">—</dd></div>
+            <div id="live-magnet" hidden><dt>Electroimán</dt><dd>Activado</dd></div>
+          </dl>
+          <p id="live-detail" class="muted">Arrastra el modelo para girar la vista.</p>
+        </div>
+        <div class="live-camera">
+          <div class="live-toolbar">
+            <h3>Robot físico</h3>
+            <button id="camera-start" class="button">Activar cámara</button>
+            <button id="camera-stop" class="button" hidden>Apagar cámara</button>
+          </div>
+          <div class="camera-window">
+            <video id="robot-camera" aria-label="Video en directo del MathBot" autoplay muted playsinline hidden></video>
+            <div id="camera-placeholder">
+              <span aria-hidden="true" class="camera-outline"></span>
+              <p>Apunta la cámara hacia el brazo y la hoja.</p>
+            </div>
+          </div>
+          <label class="camera-source" hidden>Cámara <select id="camera-source"></select></label>
+          <p id="camera-status" class="muted" role="status">Cámara apagada.</p>
+        </div>
+      </div>
+    </section>
+    <div class="lower-grid">
+      <section id="motores" class="panel" aria-labelledby="motor-title">
+        <header class="section-head"><div><h2 id="motor-title">Prueba de motores</h2><span class="muted">Movimientos por pulsos · sentidos vistos desde arriba</span></div><label class="compact" for="pulse-count">Pulsos <select id="pulse-count"><option>5</option><option selected>25</option><option>50</option><option>100</option></select></label></header>
+        <div class="axes">
+          <div class="axis"><div><strong>J1 · Base</strong><small><output id="pos0">—</output> pulsos enviados</small></div><div class="pair"><button class="button" data-axis="0" data-sign="-1" aria-label="J1 en sentido horario" disabled>↻ Horario</button><button class="button" data-axis="0" data-sign="1" aria-label="J1 en sentido antihorario" disabled>↺ Antihorario</button></div></div>
+          <div class="axis"><div><strong>J2 · Codo</strong><small><output id="pos1">—</output> pulsos enviados</small></div><div class="pair"><button class="button" data-axis="1" data-sign="-1" aria-label="J2 en sentido horario" disabled>↻ Horario</button><button class="button" data-axis="1" data-sign="1" aria-label="J2 en sentido antihorario" disabled>↺ Antihorario</button></div></div>
+          <div class="axis"><div><strong>Z · Plumón</strong><small><output id="pos2">—</output> pulsos enviados</small></div><div class="pair"><button class="button" data-axis="2" data-sign="-1" disabled>↑ Subir</button><button class="button" data-axis="2" data-sign="1" disabled>↓ Bajar</button></div></div>
+          <label class="toggle"><input type="checkbox" id="slow" checked> Usar prueba lenta en J2</label>
+        </div>
+      </section>
+      <section id="calibracion" class="panel" aria-labelledby="calibration-title">
+        <header class="section-head"><div><h2 id="calibration-title">Calibración</h2><span class="muted">Medidas del robot armado</span></div></header>
+        <div class="calibration">
+          <form id="cal-xy-form">
+            <h3>Escala de la base y el codo</h3>
+            <p>Con los brazos rectos y Z arriba, mueve 100 pulsos en un solo eje. Mide en milímetros cuánto se desplazó el centro de la muñeca en línea recta. Regresa a la marca antes de probar el otro eje.</p>
+            <div class="form-grid"><label>Distancia con J1 (mm)<input id="measured-j1" required type="number" min="25" max="110" step="0.1" value="61"></label><label>Distancia con J2 (mm)<input id="measured-j2" required type="number" min="12" max="55" step="0.1" value="30"></label></div>
+            <button id="save-cal-xy" class="button" disabled>Calibrar base y codo</button><span class="form-status" id="xy-status"></span>
+          </form>
+          <form id="limits-form">
+            <h3>Límites de giro</h3>
+            <p>Introduce el recorrido libre que comprobaste desde el cero.</p>
+            <div class="form-grid"><label><span id="limit-label-j1">Base antihoraria (°)</span><input id="limit-j1" required type="number" min="0.1" max="179.9" step="0.1" placeholder="Grados"></label><label><span id="limit-label-j2">Codo horario (°)</span><input id="limit-j2" required type="number" min="0.1" max="179.9" step="0.1" placeholder="Grados"></label></div>
+            <button id="save-limits" class="button" disabled>Guardar límites</button><span class="form-status" id="limit-status"></span>
+          </form>
+          <form id="cal-z-form">
+            <h3>Escala de Z</h3>
+            <p>Baja 100 pulsos, mide en mm y regresa 100 pulsos antes de guardar.</p>
+            <div class="inline-form"><label>Bajada medida (mm)<input id="measured-z" required type="number" min="0.01" max="100" step="0.01" placeholder="mm"></label><button id="save-cal-z" class="button" disabled>Calibrar Z</button></div>
+            <span class="form-status" id="z-status"></span>
+          </form>
+          <form id="limit-z-form">
+            <h3>Tope de bajada</h3>
+            <p>Distancia segura desde la marca superior, con margen antes del tope.</p>
+            <div class="inline-form"><label>Bajada máxima (mm)<input id="limit-z" required type="number" min="0.01" max="400" step="0.01" placeholder="mm"></label><button id="save-limit-z" class="button" disabled>Guardar tope</button></div>
+          </form>
+        </div>
+      </section>
+    </div>
+    <section id="fisica" class="panel physics-panel" aria-labelledby="physics-title">
+      <header class="section-head"><div><h2 id="physics-title">Física · Recoger y soltar metal</h2><span class="muted">Electroimán en A1 · giro con J1</span></div><span id="physics-state" class="status">Sin configurar</span></header>
+      <div class="physics-body">
+        <ol class="physics-sequence" aria-label="Secuencia"><li>Bajar a la pieza</li><li>Subir 4 cm</li><li>Girar 90°</li><li>Soltar en la bandeja</li></ol>
+        <p class="muted">Fija el cero con el electroimán exactamente encima de la pieza. Mide desde la cara del electroimán hasta la cara superior de la pieza. Para levantarla 4 cm, la distancia inicial debe ser de al menos 40 mm.</p>
+        <form id="physics-form">
+          <div class="form-grid">
+            <label>Bajada a la pieza (mm)<input id="physics-depth" type="number" required min="40" max="400" step="0.1" placeholder="mm medidos"></label>
+            <label>Giro visto desde arriba<select id="physics-direction"><option value="1">Antihorario</option><option value="-1">Horario</option></select></label>
+          </div>
+          <button id="save-physics" class="button" disabled>Guardar recogida</button>
+        </form>
+        <p id="physics-hint" class="muted">Registra el cero, calibra Z y guarda el tope de bajada.</p>
+        <label class="toggle"><input type="checkbox" id="physics-clearance"> Comprobé que el giro de 90° está libre y coloqué una bandeja de captura.</label>
+        <div class="physics-actions">
+          <button id="physics-test" class="button" disabled>Ensayar sin carga</button>
+          <button id="physics-magnet" class="button" disabled>Probar electroimán (0.5 s)</button>
+          <button id="physics-back" class="button" disabled>Regresar desde la bandeja</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="physics-magnet-ok"> Comprobé el electroimán con la pieza apoyada y la bandeja está lista.</label>
+        <button id="physics-run" class="button primary" disabled>Recoger, girar 90° y soltar</button>
+      </div>
+    </section>
+    <details id="registro" class="panel log-panel">
+      <summary>Registro de comunicación</summary>
+      <pre id="log" tabindex="0">Todavía no hay mensajes.</pre>
+    </details>
+  </main>
+</body>
+</html>

@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "homing_mode": "manual",
+  "geometry": {
+    "links": [
+      228.0,
+      136.5
+    ],
+    "limits": [
+      [
+        -89.0,
+        -152.4,
+        -162.0,
+        0.0
+      ],
+      [
+        266.0,
+        150.0,
+        162.0,
+        170.0
+      ]
+    ],
+    "speeds": [
+      45.0,
+      50.0,
+      80.0,
+      28.0
+    ],
+    "accelerations": [
+      80.0,
+      90.0,
+      130.0,
+      60.0
+    ],
+    "z_enabled": true,
+    "wrist_height": 72.5,
+    "singularity_deg": 5.0,
+    "home": [
+      0.0,
+      -90.0,
+      0.0,
+      115.0
+    ],
+    "rest": [
+      0.0,
+      -90.0,
+      0.0,
+      115.0
+    ],
+    "link_radius": 12.0,
+    "obstacles": []
+  },
+  "tools": {
+    "sharpie": {
+      "name": "Sharpie negro",
+      "mass_g": null,
+      "dimensions_mm": null,
+      "tcp": [
+        0.0,
+        0.0,
+        -156.0
+      ],
+      "mounting_deg": 0.0,
+      "sensor": null,
+      "collision_radius": 9.0,
+      "max_speed": 60.0,
+      "work_height": 0.0,
+      "safety_height": 20.0,
+      "insertion_depth": null,
+      "sharpie_angle": 0.0
+    },
+    "magnet": {
+      "name": "Electroimán",
+      "mass_g": null,
+      "dimensions_mm": [
+        15.6,
+        15.6,
+        64.29
+      ],
+      "tcp": [
+        0.0,
+        0.0,
+        -105.0
+      ],
+      "mounting_deg": 0.0,
+      "sensor": [
+        34.0,
+        0.0,
+        -104.2
+      ],
+      "collision_radius": 38.0,
+      "max_speed": 85.0,
+      "work_height": 0.0,
+      "safety_height": 20.0,
+      "insertion_depth": null,
+      "sharpie_angle": 0.0
+    }
+  },
+  "paper": {
+    "x": 100.0,
+    "y": -120.0,
+    "width": 255.0,
+    "height": 240.0,
+    "surface": 0.0,
+    "margin": 3.0,
+    "base_height": null,
+    "board_thickness": null,
+    "pen_up_height": 18.0,
+    "pen_down_height": 0.0,
+    "safe_clearance": 12.0
+  },
+  "rose": {
+    "scale": 0.45,
+    "x": 160.0,
+    "y": 0.0,
+    "rotation": 0.0,
+    "phase": 60,
+    "count": 300,
+    "speed": 32.0,
+    "acceleration": 110.0,
+    "orientation": -90.0
+  },
+  "pick": {
+    "pick": [
+      210.0,
+      -65.0,
+      8.64
+    ],
+    "detection": null,
+    "drop": null,
+    "center": [
+      0.0,
+      0.0
+    ],
+    "angle": 90.0,
+    "direction": "ccw",
+    "strategy": "arc",
+    "detect_height": 4.0,
+    "lift_height": 28.0,
+    "release_height": 0.0,
+    "approach_speed": 35.0,
+    "transfer_speed": 65.0,
+    "detection_s": 0.35,
+    "settle_s": 0.2,
+    "release_s": 0.18,
+    "hold_s": 20.0,
+    "cycles": 3,
+    "qualified_sample": false,
+    "sample_mass_g": 70.0,
+    "payload_radius": 51.0,
+    "payload_height": 8.64
+  },
+  "physical": {
+    "port": null,
+    "baud": 115200,
+    "controller": "Arduino UNO + CNC Shield V3",
+    "firmware": null,
+    "axis_pins": {
+      "J1": [
+        2,
+        5
+      ],
+      "J2": [
+        3,
+        6
+      ],
+      "J3": [
+        12,
+        13
+      ],
+      "Z": [
+        4,
+        7
+      ]
+    },
+    "enable_pin": 8,
+    "motor_models": null,
+    "motor_steps_per_rev": null,
+    "microstepping": null,
+    "transmission": null,
+    "screw_lead_mm": null,
+    "directions": null,
+    "axis_scale": null,
+    "axis_limits": null,
+    "axis_speeds": null,
+    "axis_accelerations": null,
+    "verified_links": null,
+    "wrist_height_mm": null,
+    "paper_surface_mm": null,
+    "sharpie_tcp": null,
+    "magnet_tcp": null,
+    "sensor_tcp": null,
+    "sensor_model": null,
+    "sensor_variation": null,
+    "sensor_pin": null,
+    "sensor_active": null,
+    "magnet_pin": null,
+    "magnet_active": null,
+    "magnet_max_on_s": null,
+    "magnet_cooldown_s": null,
+    "magnet_duty_cycle": null
+  },
+  "saved": {}
+}
